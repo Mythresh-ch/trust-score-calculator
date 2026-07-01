@@ -1,0 +1,74 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "TrustScoreEvidence",
+    "type": "object",
+    "required": ["version", "timestamp", "inputs", "outputs", "integrity"],
+    "properties": {
+        "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time"
+        },
+        "inputs": {
+            "type": "object",
+            "required": ["scores", "weights"],
+            "properties": {
+                "scores": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                    }
+                },
+                "weights": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "items": {
+                        "type": "number",
+                        "minimum": 0
+                    }
+                },
+                "metadata": {
+                    "type": "object"
+                }
+            }
+        },
+        "outputs": {
+            "type": "object",
+            "required": ["weighted_score", "risk_level"],
+            "properties": {
+                "weighted_score": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "risk_level": {
+                    "enum": ["low", "medium", "high", "critical"]
+                },
+                "risk_category": {
+                    "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+                }
+            }
+        },
+        "integrity": {
+            "type": "object",
+            "required": ["algorithm", "hash"],
+            "properties": {
+                "algorithm": {
+                    "const": "SHA-256"
+                },
+                "hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                }
+            }
+        }
+    }
+}

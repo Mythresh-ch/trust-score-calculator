@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+tests/test_calculator.py
+trust_score/__init__.py
+trust_score/calculator.py
+trust_score/schema.json
+trust_score/validator.py
+trust_score.egg-info/PKG-INFO
+trust_score.egg-info/SOURCES.txt
+trust_score.egg-info/dependency_links.txt
+trust_score.egg-info/requires.txt
+trust_score.egg-info/top_level.txt
