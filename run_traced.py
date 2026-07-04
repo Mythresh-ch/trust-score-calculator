@@ -1,3 +1,5 @@
+"""Run a small demo of the trust score calculator with tracing enabled."""
+
 from trust_score import calculate_trust_score
 from trust_score.calculator import provider
 

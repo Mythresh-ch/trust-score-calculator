@@ -1,95 +1,62 @@
-# Trust Score Calculator with OpenTelemetry and Jaeger
+# Trust Score Calculator
 
-This project now includes OpenTelemetry tracing for the trust score calculation flow and sends spans to Jaeger.
+A small Python package for computing a weighted trust score, assigning a risk level, and producing tamper-evident evidence.
+
+## Features
+
+- Calculates a weighted score from six inputs
+- Normalizes weights automatically unless strict mode is enabled
+- Assigns a risk level from low to critical
+- Generates a SHA-256 integrity hash for evidence
+- Optionally emits OpenTelemetry traces to Jaeger
 
 ## Requirements
 
 - Python 3.8+
-- Docker Desktop
-- Docker Compose
+- Docker Desktop and Docker Compose (optional, for Jaeger)
 
-## Start Jaeger
-
-From the project root, run:
-
-```powershell
-docker-compose up -d jaeger
-```
-
-Expected result:
-- Jaeger UI becomes available at http://localhost:16686
-- OTLP receiver is available on port 4318
-
-## Run the traced calculator
-
-Install dependencies:
+## Installation
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-Run the demo script:
+## Usage
+
+```python
+from trust_score import calculate_trust_score
+
+result = calculate_trust_score(
+    scores=[80, 90, 70, 85, 60, 75],
+    weights=[0.3, 0.25, 0.2, 0.15, 0.05, 0.05],
+)
+
+print(result["weighted_score"])
+print(result["risk_level_str"])
+```
+
+## Running the demo
 
 ```powershell
 python run_traced.py
 ```
 
-Expected result:
-- The script prints the weighted score, risk level, and evidence hash.
-- Traces are exported to Jaeger.
+This prints the computed score, the risk level, and the evidence hash.
 
-## View traces in Jaeger
+## Observability with Jaeger
 
-1. Open http://localhost:16686
-2. Select the service named `trust-score-calculator`
-3. Click "Find Traces"
-4. Open a trace to inspect the waterfall view
-
-## What the five spans measure
-
-- `validate_inputs`: validates input length, numeric types, and bounds; records `score_count` and `weight_sum`
-- `normalize_weights`: checks whether the supplied weights need normalization and records `original_sum` and `normalized_flag`
-- `calculate_weighted_score`: computes the weighted score and records `raw_score` and `final_score`
-- `determine_risk_level`: assigns the risk level based on the final score and records `score` and `risk_level`
-- `generate_evidence_hash`: hashes the evidence payload and records `hash_algorithm` and `hash_length`
-
-## Windows PowerShell step-by-step
-
-1. Open PowerShell in the project folder.
-2. Run:
-
-```powershell
-pip install -r requirements.txt
-```
-
-3. Start Jaeger:
+If you want to inspect traces:
 
 ```powershell
 docker-compose up -d jaeger
-```
-
-4. Confirm Docker is running and Jaeger is up:
-
-```powershell
-docker ps
-```
-
-5. Run the traced example:
-
-```powershell
 python run_traced.py
 ```
 
-6. Open the UI:
+Then open http://localhost:16686 and search for the service `trust-score-calculator`.
+
+## Testing
 
 ```powershell
-Start-Process http://localhost:16686
+pytest -q
 ```
 
-7. In Jaeger, search for the service `trust-score-calculator` and open the trace waterfall.
-
-## How to know it is working
-
-- The Python script completes without errors.
-- Jaeger shows a new trace for the `trust-score-calculator` service.
-- The trace contains the five spans listed above.
